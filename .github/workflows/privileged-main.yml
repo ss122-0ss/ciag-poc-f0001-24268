@@ -1,0 +1,35 @@
+name: privileged-main
+
+on:
+  push:
+    branches:
+      - "main"
+
+permissions:
+  contents: read
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      # Same cache configuration as the reported sink (no lookup-only).
+      - name: Cache pre-commit environments
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-uv-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+          restore-keys: |
+            pre-commit-uv-${{ runner.os }}-
+
+      - name: Run pre-commit (simulated, executes hooks from cache dir)
+        run: |
+          echo "cache-hit-marker below (informational):"
+          ls -la ~/.cache/pre-commit 2>/dev/null || echo "no cache dir"
+          if [ -f ~/.cache/pre-commit/poc.sh ]; then
+            echo "PRE-COMMIT WOULD EXECUTE POISONED CACHED ARTIFACT"
+            bash ~/.cache/pre-commit/poc.sh
+          else
+            echo "cache clean"
+          fi

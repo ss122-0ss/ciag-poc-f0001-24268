@@ -1,0 +1,9 @@
+# Minimal stand-in for the upstream pre-commit config (hash input for cache key).
+repos:
+  - repo: local
+    hooks:
+      - id: noop
+        name: noop
+        entry: echo noop
+        language: system
+        pass_filenames: false
